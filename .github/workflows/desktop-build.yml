@@ -62,7 +62,7 @@ jobs:
   # December 2026). The Mac's runner has one size. Listed in .github/runner-sizes.json.
   app:
     name: app (${{ matrix.platform }})
-    runs-on: ${{ matrix.platform == 'macos' && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'macos-latest' || 'depot-macos-26') ||matrix.platform == 'windows' && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'windows-latest' || 'depot-windows-2025-8') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'depot-ubuntu-24.04-8') }}
+    runs-on: ${{ matrix.platform == 'macos' && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'macos-latest' || 'macos-latest') ||matrix.platform == 'windows' && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'windows-latest' || 'windows-latest') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'ubuntu-24.04') }}
     # Windows' own shell there, bash with pipefail on macOS and Linux (scripts/shell-parse.test.ts).
     defaults:
       run:
@@ -523,7 +523,7 @@ jobs:
   tests:
     name: tests (windows, ${{ matrix.group }})
     if: contains(fromJSON(inputs.platforms), 'windows')
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'windows-latest' || 'depot-windows-2025-8' }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'windows-latest' || 'windows-latest' }}
     # Windows' own shell, not the workflow's bash (scripts/shell-parse.test.ts).
     defaults:
       run:
