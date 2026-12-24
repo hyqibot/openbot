@@ -40,7 +40,7 @@ defaults:
 jobs:
   freeze:
     name: release freeze
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-24.04
     timeout-minutes: 10 # a few API calls, and one per check to run again
     permissions:
       # To delete a marker branch left from before release branches.
