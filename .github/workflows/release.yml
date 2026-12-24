@@ -55,7 +55,7 @@ jobs:
       github.ref == 'refs/heads/main' ||
       (startsWith(github.ref, 'refs/heads/release/') &&
         !startsWith(github.ref, 'refs/heads/release/publish/'))
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     # Holds CI_APP_PRIVATE_KEY, the CI App's key, which opens the release PR so its required checks
     # start at once. Only the jobs that open a bot's pull request name this environment
