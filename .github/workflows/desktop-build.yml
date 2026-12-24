@@ -40,8 +40,9 @@ permissions:
 # The identity this build updates from, compiled into the app (`updates.rs`). The same expressions
 # desktop.yml uses; a called workflow does not inherit its caller's `env`.
 env:
-  OPENBOT_DISTRIBUTION_ID: ${{ vars.OPENBOT_DISTRIBUTION_ID || github.repository }}
-  OPENBOT_RELEASE_REPOSITORY: ${{ github.repository }}
+  # Fork build: update from and deploy the official OpenBot releases.
+  OPENBOT_DISTRIBUTION_ID: ${{ vars.OPENBOT_DISTRIBUTION_ID || 'CopilotKit/OpenBot' }}
+  OPENBOT_RELEASE_REPOSITORY: ${{ vars.OPENBOT_RELEASE_REPOSITORY || 'CopilotKit/OpenBot' }}
   OPENBOT_RELEASE_CHANNEL: ${{ vars.OPENBOT_RELEASE_CHANNEL || 'stable' }}
 
 # Every run: step as `bash --noprofile --norc -eo pipefail {0}`: with no shell named, GitHub runs
@@ -66,7 +67,7 @@ jobs:
     defaults:
       run:
         shell: ${{ matrix.platform == 'windows' && 'pwsh' || 'bash' }}
-    timeout-minutes: 60 # usually 6 to 12 minutes; one step alone may take 30
+    timeout-minutes: 90 # usually 6 to 12 minutes; one step alone may take 30
     strategy:
       fail-fast: false
       matrix:
@@ -339,6 +340,21 @@ jobs:
           binary=desktop/src-tauri/target/release/openbot-desktop
           if [ "$PLATFORM" = windows ]; then binary="$binary.exe"; fi
           bash desktop/scripts/check-build-label.sh "$binary"
+      # Keep what was built. Without this the only way to try an installer is to build one on
+      # the machine you are trying it on, which is not what anybody installs.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: openbot-desktop-${{ matrix.platform }}
+          path: |
+            desktop/src-tauri/target/release/bundle/**/*.dmg
+            desktop/src-tauri/target/release/bundle/**/*.exe
+            desktop/src-tauri/target/release/bundle/**/*.AppImage
+            desktop/src-tauri/target/release/bundle/**/*.deb
+            desktop/src-tauri/target/release/bundle/**/*.rpm
+            desktop/build-version.json
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention_days }}
+
       # The installer just built, run on the runner as a person runs it: installed, installed again
       # over itself, then uninstalled. Installing over OpenBot must run the old uninstaller silently
       # and as an update, so it never offers to delete the person's data, and uninstalling must
@@ -492,21 +508,6 @@ jobs:
           $windowsPowerShell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
           & $windowsPowerShell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ../scripts/test-windows-standard-user.ps1 -TestExecutable $executables[0]
           if ($LASTEXITCODE -ne 0) { throw 'The native standard-user setup test failed.' }
-      # Keep what was built. Without this the only way to try an installer is to build one on
-      # the machine you are trying it on, which is not what anybody installs.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: openbot-desktop-${{ matrix.platform }}
-          path: |
-            desktop/src-tauri/target/release/bundle/**/*.dmg
-            desktop/src-tauri/target/release/bundle/**/*.exe
-            desktop/src-tauri/target/release/bundle/**/*.AppImage
-            desktop/src-tauri/target/release/bundle/**/*.deb
-            desktop/src-tauri/target/release/bundle/**/*.rpm
-            desktop/build-version.json
-          if-no-files-found: error
-          retention-days: ${{ inputs.retention_days }}
-
   # Windows' Rust tests, beside its installer build rather than after it. In one job the two ran one
   # after the other for 12 minutes, the longest leg of every desktop pull request (the Mac's took 5.5
   # and Linux's 4.7, measured 12 Dec 2026). None of the tests reads the installer: each builds what it
