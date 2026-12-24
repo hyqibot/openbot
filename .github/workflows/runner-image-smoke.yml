@@ -47,12 +47,12 @@ jobs:
         # Depot's runners, which this repository's own runs use, and GitHub's standard runners,
         # which pull requests from forks use.
         runner:
-          - depot-windows-2025-16
-          - depot-windows-2025-4
-          - depot-ubuntu-24.04-16
-          - depot-ubuntu-24.04-4
-          - depot-macos-26
-          - depot-macos-15
+          - windows-latest
+          - windows-latest
+          - ubuntu-24.04
+          - ubuntu-24.04
+          - macos-latest
+          - macos-latest
           - windows-2025
           - ubuntu-latest
           - macos-latest
@@ -139,7 +139,7 @@ jobs:
     name: report
     needs: smoke
     if: always()
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-24.04
     timeout-minutes: 5 # usually seconds
     permissions:
       contents: read

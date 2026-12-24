@@ -46,7 +46,7 @@ jobs:
   set-aside:
     name: the tests set aside
     if: github.repository == 'CopilotKit/OpenBot'
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-24.04
     timeout-minutes: 5 # as CI's `changes`, which reads the same list; usually under half a minute
     permissions:
       issues: read
@@ -71,7 +71,7 @@ jobs:
     # (laneSchedule, scripts/test-ci-lanes.ts), so 16 cores held one busy for 7 to 8 minutes (run
     # 48961066319: 1,800 of the night's 2,000 core-minutes): 4 cores. A whole-day leg runs a worker
     # per core and took about a minute on 16: 8 cores.
-    runs-on: "${{ matrix.when.at != '' && 'depot-ubuntu-24.04-4' || 'depot-ubuntu-24.04-8' }}"
+    runs-on: "${{ matrix.when.at != '' && 'ubuntu-24.04' || 'ubuntu-24.04' }}"
     # A CI shard is usually about 4 minutes. A time-of-day leg runs its tests one process at a time
     # (scripts/test-ci-lanes.ts, laneSchedule), since each test file puts back the one clock they share:
     # about 8 minutes of tests, from scripts/test-timings.json.
@@ -150,7 +150,7 @@ jobs:
     name: app (real browser, +${{ matrix.days }} days)
     if: github.repository == 'CopilotKit/OpenBot'
     # 8 cores: four browsers at a time (TEST_CONCURRENCY) and the app's build; 2.5 minutes on 16.
-    runs-on: depot-ubuntu-24.04-8
+    runs-on: ubuntu-24.04
     timeout-minutes: 30 # CI's list is usually about 4 minutes
     permissions:
       contents: read
@@ -216,7 +216,7 @@ jobs:
     name: date-bomb issue
     needs: [tests, browser]
     if: always() && github.repository == 'CopilotKit/OpenBot' && github.ref == 'refs/heads/main'
-    runs-on: depot-ubuntu-24.04-4
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     concurrency:
       group: date-bomb-issue
